@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f4f1" />
+    <title>Your fence in 3D</title>
+    <script type="module" crossorigin src="./assets/index-D0_tcvDV.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-B5Qt9EMX.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DDlWm8W0.css">
+  </head>
+  <body>
+    <three-live
+      camera-controls
+      field-of-view="40deg"
+      capabilities="viewer network:http|https"
+      ar
+      ar-modes="webxr quick-look"
+      shadow-intensity="0.6"
+      tone-mapping="neutral"
+    >
+      <button slot="ar-button" class="ar-button" type="button">View in your yard</button>
+      <div slot="ar-overlay" class="overlay">
+        <p class="hint">Tap a fence run to change its color</p>
+        <div class="panel">
+          <nav class="run-bar" aria-label="Fence runs" hidden></nav>
+        </div>
+      </div>
+    </three-live>
+    <p class="status" role="status">Loading your fence…</p>
+  </body>
+</html>
