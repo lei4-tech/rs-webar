@@ -25,6 +25,23 @@ function framingDistance(radius: number, aspect: number): number {
   return (radius / Math.sin(Math.min(vertical, horizontal) / 2)) * 1.05
 }
 
+// AR on this device is Quick Look, as three-live decides it: an iPhone or iPad whose Safari opens <a rel="ar">. three-live
+// reports "session-started" as it hands the model over, but nothing when Quick Look closes, so the page stays as it
+// is rather than switching to its AR state (which hides the AR button).
+const kQuickLook =
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) &&
+  document.createElement('a').relList.supports('ar')
+
+// In WebXR, three-live moves the placed model while one finger is down and turns and scales it with two; it reads
+// them from touchstart on window, with no option to turn them off. Stopped on its way down, a touchstart never gets
+// there, so the model stays where the tap placed it. Taps still pick runs and press buttons: those come as clicks and
+// XR selects, not touchstart. Quick Look (iPhone) has its own gestures; ar-scale="fixed" locks only its scaling.
+const stopTouchStart = (e: TouchEvent): void => e.stopPropagation()
+function lockArGestures(locked: boolean): void {
+  if (locked) window.addEventListener('touchstart', stopTouchStart, { capture: true })
+  else window.removeEventListener('touchstart', stopTouchStart, { capture: true })
+}
+
 class FencePage {
   private readonly viewer: ThreeLiveElement
   private readonly usdz: ModelUsdz
@@ -47,9 +64,12 @@ class FencePage {
     )
     this.fillRunBar()
     viewer.addEventListener('meshclick', (e) => this.select(this.setAt((e as CustomEvent<MeshClickDetail>).detail)))
-    viewer.addEventListener('ar-status', (e) =>
-      document.body.classList.toggle('in-ar', (e as CustomEvent<ArStatusDetail>).detail.status === 'session-started'),
-    )
+    viewer.addEventListener('ar-status', (e) => {
+      if (kQuickLook) return
+      const inAr = (e as CustomEvent<ArStatusDetail>).detail.status === 'session-started'
+      document.body.classList.toggle('in-ar', inAr)
+      lockArGestures(inAr)
+    })
   }
 
   private fillRunBar(): void {
