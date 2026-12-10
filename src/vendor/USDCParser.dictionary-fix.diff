@@ -1,0 +1,56 @@
+1412,1414c1412,1413
+< 				// Dictionary format:
+< 				// u64 elementCount
+< 				// For each element: u32 keyIndex + i64 valueOffset (relative)
+---
+> 				// u64 count, then per entry: u32 string index (the key), i64 offset from itself to the value's ValueRep;
+> 				// the value's own data sits between, so the next entry follows the ValueRep.
+1419,1426d1417
+< 
+< 					const keyIdx = reader.readUint32();
+< 					const key = this.tokens[ keyIdx ];
+< 
+< 					// Value offset is relative to current position
+< 					const currentPos = reader.position;
+< 					const valueOffset = reader.readInt64();
+< 					const valuePos = currentPos + valueOffset;
+1428,1436c1419,1423
+< 					// Save position, read value, restore position
+< 					const savedPos = reader.position;
+< 					reader.position = valuePos;
+< 
+< 					// Read the value representation at the offset
+< 					const valueRepData = reader.readUint64();
+< 					const valueRep = new ValueRep( valueRepData );
+< 
+< 					// Read the value based on the representation
+---
+> 					const key = this.tokens[ this.strings[ reader.readUint32() ] ];
+> 					const repPos = reader.tell() + reader.readInt64();
+> 					reader.seek( repPos );
+> 					const lo = reader.readUint32();
+> 					const valueRep = new ValueRep( lo, reader.readUint32() );
+1442,1446d1428
+< 					} else if ( valueRep.isArray ) {
+< 
+< 						reader.position = valueRep.payload;
+< 						value = this._readArrayValue( valueRep );
+< 
+1449,1450c1431,1432
+< 						reader.position = valueRep.payload;
+< 						value = this._readScalarValue( valueRep.typeEnum );
+---
+> 						reader.seek( valueRep.payload );
+> 						value = valueRep.isArray ? this._readArrayValue( valueRep ) : this._readScalarValue( valueRep.typeEnum );
+1453,1456d1434
+< 
+< 					reader.position = savedPos;
+< 
+< 					if ( key !== undefined && value !== null ) {
+1458,1460c1436,1437
+< 						dict[ key ] = value;
+< 
+< 					}
+---
+> 					reader.seek( repPos + 8 );
+> 					if ( key !== undefined && value !== null ) dict[ key ] = value;
