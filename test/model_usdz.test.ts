@@ -4,9 +4,9 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { FenceUsdz, pathOf } from '../src/fence_usdz.ts'
+import { ModelUsdz, pathOf } from '../src/model_usdz.ts'
 
-const sample = () => FenceUsdz.fromBytes(new Uint8Array(readFileSync(new URL('../public/models/fence_colors.usdz', import.meta.url))))
+const sample = () => ModelUsdz.fromBytes(new Uint8Array(readFileSync(new URL('../public/models/fence_colors.usdz', import.meta.url))))
 
 function colorsOf(model: THREE.Object3D): Set<string> {
   const colors = new Set<string>()

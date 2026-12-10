@@ -1,7 +1,7 @@
 // The part of <three-live> this site uses. Its package's declarations point at sources it does not ship, so the
 // members are declared here.
 
-import type { Rgba } from './fence_glb.ts'
+import type { Rgba } from './model_glb.ts'
 
 export interface ThreeLiveMesh {
   name: string

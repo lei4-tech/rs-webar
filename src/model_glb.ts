@@ -1,17 +1,18 @@
-// The GLB <three-live> shows for a fence USDZ. three-live draws glTF only, so the USDZ is composed with three and
-// exported; each run gets materials of its own, named, with the color every option paints them, so a pick recolors
-// them in place (no reload, also in AR). Each mesh carries its run's set name in its glTF extras ("choice").
+// The GLB <three-live> shows for a USDZ. three-live draws glTF only, so the USDZ is composed with three and exported;
+// the meshes under each VariantSet's prim get materials of their own, named, with the color every option paints them,
+// so a pick recolors them in place (no reload, also in AR). Each such mesh carries its set's name in its glTF extras
+// ("choice").
 //
 // three-live 1.5 shades in display space: it writes its result to the canvas without sRGB encoding (and samples
 // textures undecoded), so a linear color factor, as glTF has it, shows too dark. Colors go in sRGB-encoded instead.
 
 import * as THREE from 'three'
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js'
-import { type ChoiceSet, type FenceUsdz, type Selections, pathOf } from './fence_usdz.ts'
+import { type ChoiceSet, type ModelUsdz, type Selections, pathOf } from './model_usdz.ts'
 
 export type Rgba = [number, number, number, number]
 
-/** A material of one run whose color follows the run's option. */
+/** A material of one set's prim whose color follows the set's option. */
 export interface PaintedMaterial {
   /** Its name in the GLB. */
   name: string
@@ -20,14 +21,14 @@ export interface PaintedMaterial {
   colors: Record<string, Rgba>
 }
 
-export interface FenceGlb {
+export interface ModelGlb {
   bytes: ArrayBuffer
   painted: PaintedMaterial[]
   /** Of the model's bounding sphere, in meters. */
   radius: number
 }
 
-export async function fenceGlbOf(usdz: FenceUsdz): Promise<FenceGlb> {
+export async function modelGlbOf(usdz: ModelUsdz): Promise<ModelGlb> {
   const model = await usdz.compose()
   const optionModels = await optionModelsOf(usdz)
   const painted = new Map<string, PaintedMaterial & { material: THREE.Material }>()
@@ -72,7 +73,7 @@ interface OptionModel {
 
 // The model composed with every set at its i-th option, for i up to the longest set: every option of every set is
 // in one of them.
-async function optionModelsOf(usdz: FenceUsdz): Promise<OptionModel[]> {
+async function optionModelsOf(usdz: ModelUsdz): Promise<OptionModel[]> {
   const count = Math.max(0, ...usdz.sets.map((set) => set.options.length))
   const models: OptionModel[] = []
   for (let i = 0; i < count; i++) {
@@ -104,7 +105,7 @@ function colorsOf(
   return colors
 }
 
-// The composer gives every mesh a material of its own; runs share one when they look the same.
+// The composer gives every mesh a material of its own; the meshes of one set share one when they look the same.
 function lookOf(material: THREE.Material): string {
   const { type, roughness, metalness, opacity, map } = material as THREE.MeshStandardMaterial
   return JSON.stringify([type, roughness, metalness, opacity, map?.source.uuid ?? null])
@@ -128,7 +129,7 @@ function encodeColors(model: THREE.Object3D): void {
 
 // ---- Lights ----
 
-// A little ambient, a sky-and-ground fill, a sun and a softer light from the other side: a fence's faces show about
+// A little ambient, a sky-and-ground fill, a sun and a softer light from the other side: a model's faces show about
 // their own color, both sides. three-live reads them from the GLB's asset extras, in world space.
 const kLights = [
   { type: 'ambient', color: [1, 1, 1], intensity: 0.15, worldSpace: true },

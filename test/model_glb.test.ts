@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import * as THREE from 'three'
-import { fenceGlbOf } from '../src/fence_glb.ts'
-import { FenceUsdz } from '../src/fence_usdz.ts'
+import { modelGlbOf } from '../src/model_glb.ts'
+import { ModelUsdz } from '../src/model_usdz.ts'
 
 // GLTFExporter reads its Blob back with FileReader, which Node lacks.
 ;(globalThis as any).FileReader ??= class {
@@ -19,7 +19,7 @@ import { FenceUsdz } from '../src/fence_usdz.ts'
   }
 }
 
-const sample = () => FenceUsdz.fromBytes(new Uint8Array(readFileSync(new URL('../public/models/fence_colors.usdz', import.meta.url))))
+const sample = () => ModelUsdz.fromBytes(new Uint8Array(readFileSync(new URL('../public/models/fence_colors.usdz', import.meta.url))))
 
 function jsonOf(glb: ArrayBuffer): any {
   const view = new DataView(glb)
@@ -32,7 +32,7 @@ function jsonOf(glb: ArrayBuffer): any {
 const hexOf = ([r, g, b]: number[]) => '#' + new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace).getHexString()
 
 test('the run is painted by materials of its own, colored per option', async () => {
-  const { painted } = await fenceGlbOf(sample())
+  const { painted } = await modelGlbOf(sample())
   assert.equal(painted.length, 1) // every part of the sample's run looks the same
   for (const material of painted) {
     assert.equal(material.set, 'R1_color')
@@ -43,7 +43,7 @@ test('the run is painted by materials of its own, colored per option', async () 
 })
 
 test('the GLB names those materials and marks each mesh of the run', async () => {
-  const { bytes, painted } = await fenceGlbOf(sample())
+  const { bytes, painted } = await modelGlbOf(sample())
   const gltf = jsonOf(bytes)
   const names = new Set(gltf.materials.map((m: any) => m.name))
   for (const material of painted) assert.ok(names.has(material.name), material.name)
@@ -52,6 +52,6 @@ test('the GLB names those materials and marks each mesh of the run', async () =>
 })
 
 test('the GLB brings its own lights', async () => {
-  const lights = jsonOf((await fenceGlbOf(sample())).bytes).asset.extras.lights
+  const lights = jsonOf((await modelGlbOf(sample())).bytes).asset.extras.lights
   assert.deepEqual(lights.map((l: any) => l.type), ['ambient', 'hemisphere', 'directional', 'directional'])
 })

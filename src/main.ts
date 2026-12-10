@@ -8,8 +8,8 @@
 import 'three-live'
 import 'three-live/studio'
 import { ColorSheet } from './color_sheet.ts'
-import { type FenceGlb, fenceGlbOf } from './fence_glb.ts'
-import { type ChoiceSet, FenceUsdz, type Selections } from './fence_usdz.ts'
+import { type ModelGlb, modelGlbOf } from './model_glb.ts'
+import { type ChoiceSet, ModelUsdz, type Selections } from './model_usdz.ts'
 import type { ArStatusDetail, MeshClickDetail, ThreeLiveElement } from './three_live.ts'
 import './style.css'
 
@@ -27,13 +27,13 @@ function framingDistance(radius: number, aspect: number): number {
 
 class FencePage {
   private readonly viewer: ThreeLiveElement
-  private readonly usdz: FenceUsdz
-  private readonly glb: FenceGlb
+  private readonly usdz: ModelUsdz
+  private readonly glb: ModelGlb
   private readonly selections: Selections
   private readonly sheet: ColorSheet
   private readonly runBar: HTMLElement
 
-  constructor(viewer: ThreeLiveElement, usdz: FenceUsdz, glb: FenceGlb) {
+  constructor(viewer: ThreeLiveElement, usdz: ModelUsdz, glb: ModelGlb) {
     this.viewer = viewer
     this.usdz = usdz
     this.glb = glb
@@ -107,8 +107,8 @@ async function main(): Promise<void> {
   const status = document.querySelector<HTMLElement>('.status')!
   const src = new URLSearchParams(location.search).get('src') ?? kSample
   try {
-    const usdz = await FenceUsdz.load(src)
-    const glb = await fenceGlbOf(usdz)
+    const usdz = await ModelUsdz.load(src)
+    const glb = await modelGlbOf(usdz)
     viewer.setAttribute('ios-src', new URL(src, location.href).href)
     const distance = framingDistance(glb.radius, innerWidth / innerHeight)
     viewer.setAttribute('max-camera-orbit', `auto 88deg ${(2 * distance).toFixed(2)}m`)

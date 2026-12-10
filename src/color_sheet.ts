@@ -1,7 +1,7 @@
 // The bottom sheet a tapped run's choices show in: the set's name, then a chip per option (its swatch and 2D's
 // name), the selected one ringed. Picking one tells `onPick`; the sheet stays open to compare.
 
-import type { ChoiceSet } from './fence_usdz.ts'
+import type { ChoiceSet } from './model_usdz.ts'
 
 export class ColorSheet {
   private readonly root: HTMLElement

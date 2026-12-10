@@ -37,7 +37,7 @@ type Specs = Record<string, Spec>
 
 const kRoot = '/Root'
 
-export class FenceUsdz {
+export class ModelUsdz {
   readonly sets: ChoiceSet[]
   private readonly rootLayer: unknown
   private readonly assets: Record<string, unknown>
@@ -48,13 +48,13 @@ export class FenceUsdz {
     this.sets = sets
   }
 
-  static async load(url: string): Promise<FenceUsdz> {
+  static async load(url: string): Promise<ModelUsdz> {
     const response = await fetch(url)
     if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`)
-    return FenceUsdz.fromBytes(new Uint8Array(await response.arrayBuffer()))
+    return ModelUsdz.fromBytes(new Uint8Array(await response.arrayBuffer()))
   }
 
-  static fromBytes(bytes: Uint8Array): FenceUsdz {
+  static fromBytes(bytes: Uint8Array): ModelUsdz {
     const zip = unzipSync(bytes)
     const names = Object.keys(zip)
     const layerName = names.find((name) => /\.usdc?$/i.test(name))
@@ -72,7 +72,7 @@ export class FenceUsdz {
       }
     }
     const specs = (rootLayer as { specsByPath: Specs }).specsByPath
-    return new FenceUsdz(rootLayer, assets, choiceSetsOf(specs))
+    return new ModelUsdz(rootLayer, assets, choiceSetsOf(specs))
   }
 
   /** The model with `selections` over the file's own, in meters, y up. */
