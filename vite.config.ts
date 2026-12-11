@@ -1,4 +1,5 @@
 import basicSsl from '@vitejs/plugin-basic-ssl'
+import react from '@vitejs/plugin-react'
 import { readdirSync, readFileSync } from 'node:fs'
 import { networkInterfaces } from 'node:os'
 import { defineConfig, type Connect, type Plugin } from 'vite'
@@ -14,7 +15,7 @@ const serveUsdzType: Plugin = {
   configurePreviewServer: (server) => void server.middlewares.use(usdzType),
 }
 
-// samples.html lists public/models/samples as it is now: each USDZ with the manifest the fence3d test wrote beside it.
+// The samples page lists public/models/samples as it is now: each USDZ with the manifest the fence3d test wrote beside it.
 const kSamples = new URL('./public/models/samples/', import.meta.url)
 const kSampleList = 'models/samples/index.json'
 const sampleListJson = (): string =>
@@ -36,7 +37,7 @@ const serveSampleList: Plugin = {
   },
 }
 
-// The address a phone on the same Wi-Fi reaches this Mac at, for the QR codes on samples.html.
+// The address a phone on the same Wi-Fi reaches this Mac at, for the codes on the samples page.
 function lanHost(): string {
   const addresses = Object.entries(networkInterfaces()).flatMap(([name, list]) =>
     (list ?? []).filter((a) => a.family === 'IPv4' && !a.internal).map((a) => ({ name, address: a.address })))
@@ -50,6 +51,6 @@ function lanHost(): string {
 export default defineConfig(({ command }) => ({
   base: './',
   define: { __LAN_HOST__: JSON.stringify(command === 'serve' ? lanHost() : '') },
-  plugins: process.env.HTTP ? [serveUsdzType, serveSampleList] : [serveUsdzType, serveSampleList, basicSsl()],
+  plugins: process.env.HTTP ? [react(), serveUsdzType, serveSampleList] : [react(), serveUsdzType, serveSampleList, basicSsl()],
   build: { rollupOptions: { input: ['index.html', 'samples.html'] } },
 }))
