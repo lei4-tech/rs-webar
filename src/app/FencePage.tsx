@@ -8,6 +8,7 @@ import { ExportOutlined, RedoOutlined } from '@ant-design/icons'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type ChoiceSet, ModelUsdz, type Selections } from '../model_usdz.ts'
 import { type ArKind, type ArNote, arKind } from '../viewer/ar_support.ts'
+import { overlaidUsdz } from '../usdz_overlay.ts'
 import { openQuickLook } from '../viewer/quick_look.ts'
 import { FenceStage } from '../viewer/stage.ts'
 import { type XrPhase, XrSession } from '../viewer/xr_session.ts'
@@ -158,10 +159,13 @@ export function FencePage({ src, color }: { src: string; color: string | null })
     setNote(null)
     if (ar === 'webxr') void loaded.xr.start()
     else if (ar === 'quick-look') {
-      const repainted = loaded.sets.some((set) => selections[set.name] !== set.fileSelection)
-      openQuickLook(loaded.src, repainted ? loaded.stage.model : null).catch((e) => message.error(`AR: ${e}`))
+      try {
+        openQuickLook(loaded.src, quickLookFileOf(loaded, selections, bases))
+      } catch (e) {
+        message.error(`AR: ${e}`)
+      }
     }
-  }, [loaded, ar, selections, message])
+  }, [loaded, ar, selections, bases, message])
 
   const share = useCallback(async () => {
     const data = { title: loaded?.info.title ?? 'Your fence', url: location.href }
@@ -315,5 +319,25 @@ export function FencePage({ src, color }: { src: string; color: string | null })
         </Flex>
       </Modal>
     </>
+  )
+}
+
+// What Quick Look opens: null for the file as it is, while every color is the file's own; else the file under the
+// page's choices.
+function quickLookFileOf(loaded: Loaded, selections: Selections, bases: Selections): Uint8Array | null {
+  if (loaded.sets.every((set) => selections[set.name] === set.fileSelection)) return null
+  if (!loaded.usdz.sets.length) {
+    const [whole] = loaded.sets
+    const selection = selections[whole.name]
+    return isCustom(selection) ? overlaidUsdz(loaded.usdz, [], { custom: selection }) : null
+  }
+  return overlaidUsdz(
+    loaded.usdz,
+    loaded.usdz.sets.map((set) => {
+      const selection = selections[set.name] ?? set.fileSelection
+      return isCustom(selection)
+        ? { set: set.name, option: bases[set.name] ?? set.fileSelection, custom: selection }
+        : { set: set.name, option: selection }
+    }),
   )
 }

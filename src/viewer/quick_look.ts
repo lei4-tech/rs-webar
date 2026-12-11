@@ -1,21 +1,14 @@
 // "View in your yard" on an iPhone or iPad: AR Quick Look, at real size (no pinch to scale). The file it opens is the
-// USDZ itself while the runs keep the colors it opens in, so Quick Look shows the engine's own export; once a color
-// has been changed here, a USDZ written from the 3D view's model as it now is.
-
-import type * as THREE from 'three'
-import { USDZExporter } from 'three/examples/jsm/exporters/USDZExporter.js'
+// engine's own USDZ: as it is while the colors are the file's, else under a layer of the page's choices
+// (usdz_overlay.ts), so that Quick Look opens in them and still offers every color.
 
 const kFixedScale = '#allowsContentScaling=0'
 
-export async function openQuickLook(src: string, repainted: THREE.Object3D | null): Promise<void> {
-  let href = new URL(src, location.href).href
-  if (repainted) {
-    const usdz = await new USDZExporter().parseAsync(repainted, {
-      quickLookCompatible: true,
-      ar: { anchoring: { type: 'plane' }, planeAnchoring: { alignment: 'horizontal' } },
-    })
-    href = URL.createObjectURL(new Blob([usdz], { type: 'model/vnd.usdz+zip' }))
-  }
+/** Opens `src`, or in its place `file`, the same USDZ with the page's choices over it. */
+export function openQuickLook(src: string, file: Uint8Array | null): void {
+  const href = file
+    ? URL.createObjectURL(new Blob([file as BlobPart], { type: 'model/vnd.usdz+zip' }))
+    : new URL(src, location.href).href
   const link = document.createElement('a')
   link.rel = 'ar'
   link.href = href + kFixedScale

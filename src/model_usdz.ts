@@ -30,22 +30,30 @@ export interface ChoiceSet {
 
 export type Selections = Record<string, string>
 
-interface Spec {
+export interface Spec {
   fields: Record<string, any>
 }
-type Specs = Record<string, Spec>
+export type Specs = Record<string, Spec>
 
 const kRoot = '/Root'
 
 export class ModelUsdz {
   readonly sets: ChoiceSet[]
+  /** The file as it came, its entries by name, and the name of its root layer among them. */
+  readonly entries: Record<string, Uint8Array>
+  readonly layerName: string
+  /** The root layer's specs by path ("/Root/{Color=White}scene/….material:binding"). */
+  readonly specs: Specs
   private readonly rootLayer: unknown
   private readonly assets: Record<string, unknown>
 
-  private constructor(rootLayer: unknown, assets: Record<string, unknown>, sets: ChoiceSet[]) {
+  private constructor(zip: Record<string, Uint8Array>, layerName: string, rootLayer: unknown, assets: Record<string, unknown>) {
+    this.entries = zip
+    this.layerName = layerName
     this.rootLayer = rootLayer
     this.assets = assets
-    this.sets = sets
+    this.specs = (rootLayer as { specsByPath: Specs }).specsByPath
+    this.sets = choiceSetsOf(this.specs)
   }
 
   static async load(url: string): Promise<ModelUsdz> {
@@ -71,8 +79,7 @@ export class ModelUsdz {
         if (name === layerName) rootLayer = parsed
       }
     }
-    const specs = (rootLayer as { specsByPath: Specs }).specsByPath
-    return new ModelUsdz(rootLayer, assets, choiceSetsOf(specs))
+    return new ModelUsdz(zip, layerName, rootLayer, assets)
   }
 
   /** The model with `selections` over the file's own, in meters, y up. */
